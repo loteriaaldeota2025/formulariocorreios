@@ -223,7 +223,8 @@ document.addEventListener("DOMContentLoaded", function () {
         unplacedEl = document.getElementById("unplaced"),
         montageHint = document.getElementById("montageHint"),
         downloadSheet = document.getElementById("downloadSheet"),
-        addSheetBtn = document.getElementById("addSheet");
+        addSheetBtn = document.getElementById("addSheet"),
+        blankLink = document.getElementById("blank");
 
     const states =
         "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
@@ -315,6 +316,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             status.textContent = "";
         } catch (e) {
+            status.className = "";
             status.textContent = e.message;
         }
     }
@@ -357,7 +359,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (bad && !invalid) invalid = el;
         }
         if (invalid) {
-            status.style.color = "#ad3434";
+            status.className = "";
             status.textContent =
                 invalid.name === "cep"
                     ? "Informe um CEP com 8 números."
@@ -376,7 +378,7 @@ document.addEventListener("DOMContentLoaded", function () {
             try {
                 FormPDF.layout(v, config);
             } catch (err) {
-                status.style.color = "#ad3434";
+                status.className = "";
                 status.textContent = err.message;
                 return;
             }
@@ -386,7 +388,7 @@ document.addEventListener("DOMContentLoaded", function () {
         form.reset();
         for (const el of form.querySelectorAll("[aria-invalid]")) el.removeAttribute("aria-invalid");
         showPreview();
-        status.style.color = "#23683f";
+        status.className = "ok";
         status.textContent =
             state.labels.length === 1
                 ? "Etiqueta adicionada à folha."
@@ -487,7 +489,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 e.dataTransfer.effectAllowed = "move";
             });
             chip.addEventListener("click", () => {
-                status.style.color = "#ad3434";
+                status.className = "";
                 status.textContent = "Arraste a etiqueta para uma folha na posição desejada.";
             });
         }
@@ -606,7 +608,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     if (!labelById(id)) return;
                     const mm = mmFromEvent(sheet, e);
                     if (collides(+sheet.dataset.page, id, mm)) {
-                        status.style.color = "#ad3434";
+                        status.className = "";
                         status.textContent = "Já existe uma etiqueta nessa área da folha.";
                         return;
                     }
@@ -686,7 +688,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     // revert
                     const r = rec();
                     if (r) r.mm = startMM;
-                    status.style.color = "#ad3434";
+                    status.className = "";
                     status.textContent = "Não é possível sobrepor etiquetas. A etiqueta voltou à posição anterior.";
                     save();
                     renderMontage();
@@ -738,9 +740,46 @@ document.addEventListener("DOMContentLoaded", function () {
     /* Final PDF                                                           */
     /* ------------------------------------------------------------------ */
 
+    function downloadPDF(bytes, filename) {
+        const url = URL.createObjectURL(new Blob([bytes], {type: "application/pdf"}));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    // One A4 sheet with the 2 x 2 grid of A6 labels and no text in any field.
+    const BLANK_SLOTS = TEMPLATES["4"];
+
+    blankLink.addEventListener("click", (e) => {
+        // Template still loading: let the browser follow the href as a fallback.
+        if (!template || !config || !artStr) return;
+        e.preventDefault();
+        try {
+            const page = BLANK_SLOTS.map(([cx, cy]) => {
+                const pt = mmToPt([cx * LBL_W, cy * LBL_H]);
+                return {v: {}, x: pt.x, y: pt.y};
+            });
+            downloadPDF(
+                FormPDF.buildSheetPDF(template, artStr, config, [page]),
+                "Formularios_A4_" + BLANK_SLOTS.length + "x_A6_em_branco.pdf",
+            );
+            status.className = "ok";
+            status.textContent =
+                "Folha em branco gerada com " +
+                BLANK_SLOTS.length +
+                " formulários A6. Imprima em A4, escala 100% ou tamanho real.";
+        } catch (err) {
+            status.className = "";
+            status.textContent =
+                err.message || "Não foi possível gerar a folha em branco. Tente novamente.";
+        }
+    });
+
     downloadSheet.addEventListener("click", () => {
         if (!state.labels.length) {
-            status.style.color = "#ad3434";
+            status.className = "";
             status.textContent =
                 'Adicione ao menos uma etiqueta antes de gerar o PDF. Preencha o formulário e clique em "Adicionar etiqueta à folha".';
             document.getElementById("destinatario").focus();
@@ -749,14 +788,14 @@ document.addEventListener("DOMContentLoaded", function () {
         if (state.mode === "custom") {
             const pend = unplacedIds().length;
             if (pend) {
-                status.style.color = "#ad3434";
+                status.className = "";
                 status.textContent =
                     "Há " + pend + " etiqueta(s) sem posição. Arraste-as para a folha antes de gerar o PDF.";
                 return;
             }
         }
         if (!template || !config || !artStr) {
-            status.style.color = "#ad3434";
+            status.className = "";
             status.textContent = "Modelo ainda carregando. Tente novamente em instantes.";
             return;
         }
@@ -785,19 +824,15 @@ document.addEventListener("DOMContentLoaded", function () {
             // An empty sheet would come out as a blank A4 page in the PDF.
             const pages = all.filter((pl) => pl.length);
             if (!pages.length) throw new Error("Nenhuma etiqueta posicionada para gerar o PDF.");
-            const bytes = FormPDF.buildSheetPDF(template, artStr, config, pages);
-            const url = URL.createObjectURL(new Blob([bytes], {type: "application/pdf"}));
-            const a = document.createElement("a");
-            a.href = url;
-            a.download =
+            downloadPDF(
+                FormPDF.buildSheetPDF(template, artStr, config, pages),
                 "Etiquetas_A4_" +
                 labels.length +
                 "x_A6" +
                 (pages.length > 1 ? "_" + pages.length + "folhas" : "") +
-                ".pdf";
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-            status.style.color = "#23683f";
+                ".pdf",
+            );
+            status.className = "ok";
             status.textContent =
                 "PDF montado com " +
                 labels.length +
@@ -807,7 +842,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 (pages.length === 1 ? " folha." : " folhas.") +
                 " Confira o arquivo antes de imprimir.";
         } catch (err) {
-            status.style.color = "#ad3434";
+            status.className = "";
             status.textContent = err.message || "Não foi possível gerar o PDF. Tente novamente.";
         } finally {
             downloadSheet.disabled = false;

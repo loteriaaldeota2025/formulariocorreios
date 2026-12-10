@@ -3,31 +3,73 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
-    <title>Etiqueta A6, preto e negrito</title>
+    <title>Expedição · Etiquetas A6</title>
     <meta
             name="description"
             content="Preencha seu formulário de entrega e gere um PDF A6 pronto para impressão."
+    />
+    <meta name="theme-color" content="#16365c"/>
+    <meta name="color-scheme" content="light"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     />
     <link rel="stylesheet" href="styles.css"/>
 </head>
 <body>
 <header>
     <div class="brand">
-        <span class="brand-icon">↗</span
-        ><span>EXPEDIÇÃO<span class="brand-sub">LOTERIA ALDEOTA</span></span>
+        <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17 17 7"/>
+                <path d="M9 7h8v8"/>
+            </svg>
+        </span>
+        <span class="brand-text">
+            EXPEDIÇÃO
+            <span class="brand-sub">Loteria Aldeota</span>
+        </span>
     </div>
-    <span class="format">FORMATO A6 · 105 × 148 mm</span>
+    <div class="header-meta">
+        <span class="live" title="Nada sai do seu computador">
+            <i aria-hidden="true"></i>100% LOCAL
+        </span>
+        <span class="format">A6 · 105 × 148 MM</span>
+    </div>
 </header>
+
 <main>
-    <div class="intro">
-        <p class="eyebrow">FORMULÁRIO DE ENVIO</p>
-        <h1>Pronto para seguir viagem.</h1>
-        <p>Versão para impressão em preto, com textos em negrito e linhas reforçadas.</p>
-    </div>
+    <!-- ===================== hero ===================== -->
+    <section class="hero">
+        <p class="eyebrow">Formulário de envio</p>
+        <h1>Pronto para <em>seguir viagem</em>.</h1>
+        <p class="lede">
+            Impressão em preto absoluto, tipografia reforçada e montagem automática na folha A4.
+        </p>
+        <ol class="flow">
+            <li>
+                <span class="flow-num">01</span>
+                <span class="flow-label">Preencha os dados</span>
+            </li>
+            <li>
+                <span class="flow-num">02</span>
+                <span class="flow-label">Monte a folha A4</span>
+            </li>
+            <li>
+                <span class="flow-num">03</span>
+                <span class="flow-label">Baixe o PDF</span>
+            </li>
+        </ol>
+    </section>
+
+    <!-- ===================== workspace ===================== -->
     <div class="workspace">
         <section class="card">
             <div class="section-top">
-                <h2>Dados da entrega</h2>
+                <h2><span class="step" aria-hidden="true">01</span>Dados da entrega</h2>
                 <span id="count">0 de 8 preenchidos</span>
             </div>
             <form id="form" novalidate>
@@ -111,7 +153,7 @@
                         id="referencia"
                         name="referencia"
                         maxlength="140"
-                        placeholder="Exemplo: 'Próximo à praça principal'"
+                        placeholder="Perto de qual lugar conhecido?"
                 />
                 </div>
                 <p id="status" role="status" aria-live="polite"></p>
@@ -124,22 +166,32 @@
                 <p class="privacy">Os dados ficam apenas nesta página e no PDF que você baixar.</p>
             </form>
         </section>
+
         <aside class="preview">
             <div class="preview-title">
                 <h2>Prévia do formulário</h2>
-                <span>TAMANHO REAL A6</span>
+                <span>Tamanho real A6</span>
             </div>
             <div class="paper-wrap">
-                <div id="paper">
-                    <img
-                            src="assets/formulario-base.png"
-                            alt="Modelo do formulário de envio dos Correios"
-                    />
-                    <div id="overlay" aria-hidden="true"></div>
+                <div class="paper-stage">
+                    <div id="paper">
+                        <img
+                                src="assets/formulario-base.png"
+                                alt="Modelo do formulário de envio dos Correios"
+                        />
+                        <div id="overlay" aria-hidden="true"></div>
+                    </div>
                 </div>
             </div>
             <div class="print-note">
-                <span class="note-icon">↳</span>
+                <span class="note-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9V4h12v5"/>
+                        <path d="M6 18H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1"/>
+                        <path d="M6 14h12v6H6z"/>
+                    </svg>
+                </span>
                 <div>
                     <strong>Na hora de imprimir</strong>
                     <p>
@@ -148,14 +200,19 @@
                     </p>
                 </div>
             </div>
-            <a href="assets/formulario-base.pdf" download="Formulario_Correios_A6.pdf"
-            >Baixar formulário em branco ↗</a
+            <a
+                    id="blank"
+                    href="assets/formulario-base.pdf"
+                    download="Formulario_Correios_A6.pdf"
+            >Baixar folha em branco · 4 formulários <span aria-hidden="true">↗</span></a
             >
         </aside>
     </div>
+
+    <!-- ===================== montage ===================== -->
     <section class="card montage-card">
         <div class="section-top">
-            <h2>Montagem na folha A4</h2>
+            <h2><span class="step" aria-hidden="true">02</span>Montagem na folha A4</h2>
             <label class="tpl-label"
             >Modelo
                 <select id="template">
@@ -174,8 +231,8 @@
                 Montar e baixar PDF <span aria-hidden="true">↓</span></button
             >
             <button class="secondary" type="button" id="addSheet" hidden>
-                + Nova folha
-            </button>
+                Nova folha <span aria-hidden="true">+</span></button
+            >
         </div>
         <p class="privacy">
             As etiquetas adicionadas ficam salvas nesta página até você gerar o PDF ou limpar o
@@ -183,8 +240,9 @@
         </p>
     </section>
 </main>
+
 <footer>
-    Formulário de envio
+    <span class="foot-brand">Formulário de envio</span>
     <span>Simples de preencher. Pronto para imprimir.</span>
 </footer>
 <script src="assets/embedded.js" defer></script>
